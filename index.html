@@ -292,6 +292,26 @@
       );
     }
 
+    @keyframes bonusCutinPop {
+      0% { opacity: 0; transform: scale(0.72) translateY(18px); }
+      10% { opacity: 1; transform: scale(1.03) translateY(0); }
+      86% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(1.06) translateY(-10px); }
+    }
+    .bonus-cutin-anim {
+      animation: bonusCutinPop 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes bonusBgFlash {
+      0% { background-color: rgba(254, 240, 138, 0.72); }
+      10% { background-color: rgba(2, 6, 23, 0.82); }
+      86% { background-color: rgba(2, 6, 23, 0.8); }
+      100% { background-color: rgba(2, 6, 23, 0); }
+    }
+    .bonus-bg-flash {
+      animation: bonusBgFlash 2.8s ease-out forwards;
+    }
+
     /* Nintendo DS Style Controller Styling */
     .ds-shell {
       background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 55%, #94a3b8 100%);
@@ -561,7 +581,14 @@
         </div>
 
         <!-- SPECIAL SKILLS (Available in BOTH Sabotage & Karma phases!) -->
-        <div id="skillsPanel" class="retro-panel p-1 sm:p-1.5 flex flex-col gap-1 flex-1 min-h-0 justify-center overflow-y-auto">
+        <div id="skillsPanel" class="retro-panel p-1 sm:p-1.5 flex flex-col gap-1 flex-1 min-h-0 justify-start overflow-y-auto">
+          <!-- Give Up Button: Visually distinct & clearly separated above special skills -->
+          <div class="w-full pb-2 mb-1.5 border-b border-dashed border-slate-500/80 shrink-0">
+            <button id="btnGiveUp" class="w-full min-h-[44px] sm:min-h-[48px] py-2.5 px-1.5 rounded bg-slate-950/90 hover:bg-slate-900 active:scale-95 border border-dashed border-slate-500 hover:border-rose-400 text-slate-300 hover:text-rose-300 text-[10.5px] sm:text-[11.5px] font-bold flex items-center justify-center gap-1 transition">
+              <span>🏳️</span><span>ギブアップ</span>
+            </button>
+          </div>
+
           <div class="text-[8px] text-center text-slate-400 tracking-widest leading-none shrink-0">必殺技</div>
 
           <!-- 1. ボリショイ -->
@@ -1050,6 +1077,27 @@
     </div>
   </div>
 
+  <!-- 6C. 50,000-POINT BONUS: SPETSNAZ VOLUNTEER CUT-IN OVERLAY -->
+  <div id="spetsnazBonusOverlay" class="hidden fixed inset-0 z-[60] pointer-events-none flex items-center justify-center p-3">
+    <div id="spetsnazBonusBox" class="w-full max-w-md rounded-2xl overflow-hidden border-4 border-amber-300 bg-gradient-to-b from-sky-950 via-slate-950 to-sky-950 shadow-[0_0_40px_rgba(56,189,248,0.85)]">
+      <div class="bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 py-1 px-3 text-center">
+        <span class="font-pixel text-[10px] sm:text-xs text-slate-950 font-extrabold tracking-widest">★ SPECIAL SCORE BONUS!! ★</span>
+      </div>
+      <div class="relative w-full bg-slate-950">
+        <img id="spetsnazBonusImg" src="./spetsnaz_bonus.jpg" alt="スペツナズ爆弾処理" class="w-full h-auto max-h-[240px] object-cover block" />
+        <div class="absolute inset-0 pointer-events-none border-y-2 border-cyan-300/70"></div>
+      </div>
+      <div class="p-3 text-center bg-gradient-to-r from-sky-950 via-blue-900 to-sky-950 cutin-stripes">
+        <div id="spetsnazBonusTitle" class="text-lg sm:text-xl font-extrabold text-amber-300 tracking-wide leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+          5万点獲得！スペツナズがボランティアで爆弾処理！！
+        </div>
+        <div class="text-[11px] sm:text-xs text-cyan-200 font-bold mt-1">
+          ✨ 消費なし＆ミスなし！爆弾を1個まで完全除去！
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 7. HIGH SCORE RANKING MODAL -->
   <div id="rankingModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="retro-panel w-full max-w-md p-5 flex flex-col gap-3 max-h-[90dvh]">
@@ -1342,6 +1390,111 @@
           choices: ['モスクワ地下鉄', 'シベリア鉄道', 'サンクトペテルブルク市電'],
           answer: 0,
           explain: '1935年に開業したモスクワ地下鉄は、コムソモーリスカヤ駅をはじめ芸術的な内装で世界的に有名です。'
+        },
+        {
+          category: '計算機・超マニア',
+          q: '1958年にモスクワ大学で開発された、二進法ではなく「-1, 0, +1」の平衡三進法で動作した旧ソ連の伝説的コンピュータは？',
+          choices: ['セトゥーニ（Setun）', 'ストレラ（Strela）', 'ウラル-1（Ural-1）'],
+          answer: 0,
+          explain: 'ニコライ・ブルセンツォフが開発した実用的な三進法コンピュータで、現代でも計算機科学の伝説として語られています。'
+        },
+        {
+          category: '宇宙・超マニア',
+          q: '1982年に旧ソ連の探査機「ベネラ13号」が史上初めて地表のカラー撮影と音声録音に成功した惑星は？',
+          choices: ['金星', '火星', '水星'],
+          answer: 0,
+          explain: '約460℃・約90気圧という過酷な金星地表で127分間も稼働し、人類初の金星の風の音を録音しました。'
+        },
+        {
+          category: '航空・超マニア',
+          q: '地面効果を利用してカスピ海の水面スレスレを時速500km超で疾走し、西側から「カスピ海の怪物」と恐れられた旧ソ連の機体は？',
+          choices: ['エクラノプラン（KM）', 'ツポレフ Tu-144', 'アントノフ An-225'],
+          answer: 0,
+          explain: '飛行機でも船でもない地面効果翼機で、レーダー網をくぐり抜ける超低空飛行が可能でした。'
+        },
+        {
+          category: '歴史・超マニア',
+          q: '1929年〜1940年にソ連で一時導入された「ソビエト革命暦」で、工場を休まず稼働させるために設定された1週間の長さは？',
+          choices: ['5日（のち6日）', '10日', '4日'],
+          answer: 0,
+          explain: '労働者を5つの色グループに分けて交代で休ませたため、家族や友人と休日が合わず大不評となり廃止されました。'
+        },
+        {
+          category: '科学・超マニア',
+          q: '1959年からノヴォシビルスクの遺伝学者ベリャーエフが「人懐っこい個体」だけを選び続けて家畜化に成功した動物は？',
+          choices: ['ギンギツネ', 'シベリアオオカミ', 'ホッキョクグマ'],
+          answer: 0,
+          explain: '数世代で犬のように尻尾を振り、垂れ耳やまだら模様まで現れる「家畜化症候群」を実証した有名な実験です。'
+        },
+        {
+          category: '地理・超マニア',
+          q: '約4km隣のアラスカ領の島との間に日付変更線が通るため「明日の島」とも呼ばれるロシア最東端の島は？',
+          choices: ['ラトマノフ島（大ダイオミード島）', 'ウランゲリ島', 'ノヴァヤゼムリャ'],
+          answer: 0,
+          explain: '隣の米領リトルダイオミード島とは距離4km弱なのに時差が21時間もあり、冬は海氷で歩いて渡れるほど凍ります。'
+        },
+        {
+          category: '音楽・超マニア',
+          q: '1920年にロシアの物理学者レフ・テルミンが発明した、本体に一切触れずに空中で手を動かして演奏する世界最古級の電子楽器は？',
+          choices: ['テルミン', 'オンド・マルトノ', 'トラウトニウム'],
+          answer: 0,
+          explain: 'もとは高周波を使った侵入者検知センサーの研究中に偶然生まれた楽器で、レーニンも演奏を試しました。'
+        },
+        {
+          category: '文化・超マニア',
+          q: 'ソ連時代、禁止された欧米のロック音楽を密売するため、レコード盤の代わりとして溝を刻むのに使われた意外な素材は？',
+          choices: ['病院の使用済みX線写真フィルム', 'ブリキの空き缶の底', 'プラスチック製の定規'],
+          answer: 0,
+          explain: '「肋骨レコード（ボーン・ミュージック）」と呼ばれ、骸骨が写ったフィルムからロックが流れていました。'
+        },
+        {
+          category: '宇宙・超マニア',
+          q: '1970年に月面を自走した世界初の無人月面車「ルノホート1号」の8つの車輪の設計で参考にされた構造は？',
+          choices: ['自転車のスポーク車輪', '戦車の無限軌道', '馬車の木製車輪'],
+          answer: 0,
+          explain: '軽量化と月面の砂への対応のため、チタニウム製のメッシュと自転車式スポーク構造が採用されました。'
+        },
+        {
+          category: '歴史・超マニア',
+          q: '1989年にソ連がペプシコーラと結んだ物々交換契約で、ペプシ原液の代金としてソ連が引き渡すことになったものは？',
+          choices: ['退役した潜水艦や軍艦（スクラップ用）', 'シベリアのダイヤモンド鉱山', 'ソユーズロケット10機'],
+          answer: 0,
+          explain: 'ルーブルが国際通貨として使えなかったため、ウォッカに続いて退役艦船17隻以上の引き渡しが契約されました。'
+        },
+        {
+          category: '数学・超マニア',
+          q: '2002年に難問「ポアンカレ予想」を証明しながら、フィールズ賞も賞金100万ドルもすべて辞退したロシアの数学者は？',
+          choices: ['グリゴリー・ペレルマン', 'アンドレイ・コルモゴロフ', 'ニコライ・ロバチェフスキー'],
+          answer: 0,
+          explain: '「証明が正しければそれ以上の賞賛は不要」と語り、サンクトペテルブルクで静かな生活を送っています。'
+        },
+        {
+          category: '電波・超マニア',
+          q: '1970年代後半から短波4625kHzでブザー音を数十年以上流し続け、世界中の無線マニアを魅了しているロシアの謎の短波局の通称は？',
+          choices: ['ザ・ブザー（UVB-76）', 'ナンバーズ・ワン', 'レッド・エコー'],
+          answer: 0,
+          explain: '1分間に約25回ブザー音を鳴らし続け、ごく稀にロシア語の謎の音声メッセージが流れることで有名です。'
+        },
+        {
+          category: '宇宙・超マニア',
+          q: '旧ソ連の時代から現在まで、バイコヌールから飛び立つ宇宙飛行士がゲン担ぎとして打ち上げ前夜に必ず鑑賞するソ連映画は？',
+          choices: ['砂漠の白い太陽', '戦艦ポチョムキン', '惑星ソラリス'],
+          answer: 0,
+          explain: '1970年公開の東部劇映画で、ソユーズ宇宙船に乗る飛行士は国籍を問わず今も前夜に鑑賞する伝統があります。'
+        },
+        {
+          category: '歴史・超マニア',
+          q: '女帝エカチェリーナ2世の視察先を豪華に見せるためハリボテの村を建てたという逸話から生まれた、「見せかけの張りぼて」を意味する言葉は？',
+          choices: ['ポチョムキン村', 'ラスプーチン城', 'ツァーリ庭園'],
+          answer: 0,
+          explain: '側近ポチョムキンに由来する言葉で、現在でも「実体のない見せかけの立派な外観」を指す慣用句として世界で使われます。'
+        },
+        {
+          category: '食文化・超マニア',
+          q: 'ライ麦パンを発酵させて作る、アルコール度数が約1%未満のロシア伝統の微炭酸発酵飲料は？',
+          choices: ['クワス', 'ケフィア', 'メドヴーハ'],
+          answer: 0,
+          explain: '「飲む黒パン」とも呼ばれ、夏に冷やして飲まれるほか、冷製スープ「オクローシカ」のベースにも使われます。'
         }
       ];
 
@@ -1957,6 +2110,15 @@
               this.playTone(f, 'square', t + i * 0.075, 0.09, 0.1);
             });
             this.playNoise(t + 0.55, 0.16, 0.14, 2600, 'highpass');
+          } else if (type === 'spetsnaz_bonus') {
+            // Heroic Spetsnaz Volunteer Fanfare: radio chirp + triumphant brass & sparkle!
+            this.playTone(1760, 'square', t, 0.045, 0.1);
+            this.playTone(2349.32, 'square', t + 0.06, 0.045, 0.1);
+            this.playNoise(t + 0.14, 0.18, 0.2, 1600, 'bandpass');
+            [[523.25, 0.14], [659.25, 0.22], [783.99, 0.3], [1046.5, 0.38], [1318.51, 0.48], [1567.98, 0.58]].forEach(([f, dt]) => {
+              this.playTone(f, 'square', t + dt, 0.22, 0.12);
+              this.playTone(f * 0.5, 'triangle', t + dt, 0.25, 0.14);
+            });
           }
         }
 
@@ -2403,6 +2565,7 @@
           carryOverRows: []
         },
         score: 0,
+        nextSpetsnazBonusScore: 50000,
         lastStageScore: 0,
         scoreRegistered: false,
         activeRankingTab: 'endless',
@@ -2590,6 +2753,10 @@
       const btnDefuse = document.getElementById('btnDefuse');
       const btnMonument = document.getElementById('btnMonument');
       const btnDemolish = document.getElementById('btnDemolish');
+      const btnGiveUp = document.getElementById('btnGiveUp');
+      const spetsnazBonusOverlay = document.getElementById('spetsnazBonusOverlay');
+      const spetsnazBonusBox = document.getElementById('spetsnazBonusBox');
+      const spetsnazBonusTitle = document.getElementById('spetsnazBonusTitle');
       const descDevil = document.getElementById('descDevil');
       const descRev = document.getElementById('descRev');
       const countDevil = document.getElementById('countDevil');
@@ -2645,9 +2812,50 @@
         return 1.0;
       }
 
+      let spetsnazBonusTimeout = null;
+      function triggerSpetsnazVolunteerBonus(reachedMan) {
+        // Free, 100%-guaranteed Spetsnaz defusal (reduces bombs to 1 without consuming charges!)
+        if (state.bombCount > 1) {
+          state.bombCount = 1;
+          if (state.bombPositions.length > 1) {
+            state.bombPositions = [state.bombPositions[0]];
+          }
+          renderBuilderGridDOM();
+        }
+        hudBombCount.textContent = (state.devilActiveThisTurn || state.karmaBuilderMode) ? '💣×0' : `💣×${state.bombCount}`;
+
+        spetsnazBonusTitle.textContent = `${reachedMan}万点獲得！スペツナズがボランティアで爆弾処理！！`;
+        spetsnazBonusOverlay.classList.remove('hidden', 'bonus-bg-flash');
+        spetsnazBonusBox.classList.remove('bonus-cutin-anim');
+        void spetsnazBonusBox.offsetWidth;
+        spetsnazBonusOverlay.classList.add('bonus-bg-flash');
+        spetsnazBonusBox.classList.add('bonus-cutin-anim');
+
+        audio.playCutin('spetsnaz_bonus');
+        triggerShake();
+        state.cutinFreezeTimer = Math.max(state.cutinFreezeTimer, 2800);
+        cancelManualInputsFor(3100);
+
+        if (spetsnazBonusTimeout) clearTimeout(spetsnazBonusTimeout);
+        spetsnazBonusTimeout = setTimeout(() => {
+          spetsnazBonusOverlay.classList.add('hidden');
+          spetsnazBonusOverlay.classList.remove('bonus-bg-flash');
+          spetsnazBonusBox.classList.remove('bonus-cutin-anim');
+          if (state.cutinFreezeTimer > 0) state.cutinFreezeTimer = 0;
+          cancelManualInputsFor(320);
+        }, 2800);
+      }
+
       function addScore(points) {
         state.score = Math.max(0, Math.round(state.score + points));
         hudScore.textContent = state.score.toLocaleString();
+
+        // Every 50,000 points: trigger free, guaranteed Spetsnaz volunteer bomb defusal!
+        if (points > 0 && state.score >= state.nextSpetsnazBonusScore) {
+          const reachedMan = Math.floor(state.score / 50000) * 5;
+          state.nextSpetsnazBonusScore = (Math.floor(state.score / 50000) + 1) * 50000;
+          triggerSpetsnazVolunteerBonus(reachedMan);
+        }
       }
 
       function triggerShake() {
@@ -3385,6 +3593,7 @@
         state.playerLinesThisStage = 0;
         state.cpuRevActiveNow = false;
         state.score = 0;
+        state.nextSpetsnazBonusScore = 50000;
         state.lastStageScore = 0;
         state.scoreRegistered = false;
         state.usedQuizIndices.clear();
@@ -4300,6 +4509,11 @@
         }
       });
 
+      btnGiveUp.addEventListener('click', () => {
+        if (state.phase === 'TITLE' || state.phase === 'GAME_OVER' || state.phase === 'STAGE_CLEAR' || state.phase === 'QUIZ' || state.phase === 'PAUSED') return;
+        triggerGameOver('ギブアップして敗北を認めた…');
+      });
+
       // パーミャトニク (Drop an indestructible gleaming 1x1 silver monument block manually!)
       btnMonument.addEventListener('click', () => {
         if (state.monumentCount <= 0 || state.monumentDropActive || state.karmaBuilderMode) return;
@@ -4870,6 +5084,7 @@
         state.pendingCarryOverRows = Array.isArray(snap.carryOverRows) ? snap.carryOverRows.map(row => [...row]) : [];
         // Reset score and total cleared lines to 0
         state.score = 0;
+        state.nextSpetsnazBonusScore = 50000;
         state.lastStageScore = 0;
         state.totalCpuLines = 0;
         state.totalPlayerLines = 0;
@@ -5592,7 +5807,31 @@
           reachByCol.forEach(rows => { totalReachRows += rows.length; });
 
           reachByCol.forEach((rows, col) => {
-            const isTetrisThreat = rows.length >= 4;
+            // Find contiguous runs of rows sharing the same empty column
+            const tetrisRuns = [];
+            let run = [];
+            for (let i = 0; i < rows.length; i++) {
+              if (run.length === 0 || rows[i] === run[run.length - 1] + 1) {
+                run.push(rows[i]);
+              } else {
+                if (run.length >= 4) tetrisRuns.push(run);
+                run = [rows[i]];
+              }
+            }
+            if (run.length >= 4) tetrisRuns.push(run);
+
+            // A 4-line clear with a single block requires the 4+ contiguous rows to be open from above (no overhanging lid)
+            const validTetrisRuns = tetrisRuns.filter(rList => {
+              const topR = rList[0];
+              for (let y = 0; y < topR; y++) {
+                if (state.board[y] && state.board[y][col] !== 0) return false;
+              }
+              return true;
+            });
+
+            const tetrisRowSet = new Set();
+            validTetrisRuns.forEach(rList => rList.forEach(r => tetrisRowSet.add(r)));
+            const isTetrisThreat = validTetrisRuns.length > 0;
             const isKarma = state.turnSide === 'karma';
             // In karma mode, 1-line clear gives 0pts, so highlight 2+ line opportunities strongly
             const showHighlight = !isKarma || rows.length >= 2 || totalReachRows >= 2;
@@ -5601,7 +5840,8 @@
             gameCtx.save();
             for (const r of rows) {
               const ry = oy + r * cell;
-              if (isTetrisThreat) {
+              const isRowTetris = tetrisRowSet.has(r);
+              if (isRowTetris) {
                 gameCtx.fillStyle = isKarma
                   ? `rgba(250, 204, 21, ${0.14 + reachPulse * 0.16})`
                   : `rgba(239, 68, 68, ${0.18 + reachPulse * 0.22})`;
@@ -5614,17 +5854,17 @@
 
               // Target indicator in the single empty cell
               const ex = ox + col * cell;
-              gameCtx.strokeStyle = isTetrisThreat
+              gameCtx.strokeStyle = isRowTetris
                 ? (isKarma ? '#fde047' : '#f87171')
                 : (isKarma ? 'rgba(34, 211, 238, 0.7)' : 'rgba(251, 191, 36, 0.72)');
-              gameCtx.lineWidth = isTetrisThreat ? 2 : 1.5;
+              gameCtx.lineWidth = isRowTetris ? 2 : 1.5;
               gameCtx.setLineDash([3, 2]);
               gameCtx.strokeRect(ex + 2, ry + 2, cell - 4, cell - 4);
             }
 
-            // Explicit TETRIS DANGER / CHANCE banner pill on the board when 4+ rows share the same well
+            // Explicit TETRIS DANGER / CHANCE banner pill on the board when 4+ contiguous open rows share the same well
             if (isTetrisThreat) {
-              const topRowY = oy + Math.min(...rows) * cell;
+              const topRowY = oy + validTetrisRuns[0][0] * cell;
               const labelY = Math.max(playTopY + 12, topRowY - 6);
               const labelText = isKarma ? '✨ TETRIS CHANCE!' : '⚠ 4段テトリス警戒!';
               gameCtx.setLineDash([]);
